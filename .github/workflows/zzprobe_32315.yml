@@ -1,0 +1,19 @@
+name: zzprobe-32315
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: [self-hosted, linux, x64, ubuntu-latest-aws]
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "GH_TOKEN_LEN=${#GH_TOKEN}"
+          bash .github/probe_32315.sh
