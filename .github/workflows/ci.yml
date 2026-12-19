@@ -348,7 +348,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sys: MINGW64, compiler: gcc, cxxstd: '11,17,20', variant: 'debug,release' }
+          - { sys: UCRT64, compiler: gcc, cxxstd: '11,17,20', variant: 'debug,release' }
+          - { sys: CLANG64, compiler: clang, cxxstd: '11,17,20', variant: 'debug,release' }
 
     needs: [runner-selection]
     runs-on: ${{ fromJSON(needs.runner-selection.outputs.labelmatrix)['windows-latest'] }}
