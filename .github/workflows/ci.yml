@@ -126,7 +126,6 @@ jobs:
           - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-latest', sanitize: yes, ccache: no, ccache_key: "san1" }
           - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-latest', thread-sanitize: yes, targets: 'libs/unordered/test//cfoa_tests', ccache: no, ccache_key: "tsan" }
 
-          - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-14' }
           - { compiler: clang, cxxstd: '11,14,17,20,23,2c', os: 'macos-15' }
           - { compiler: clang, cxxstd: '11,14,17,20,23,2c', os: 'macos-26' }
 
