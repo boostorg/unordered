@@ -7,6 +7,7 @@
 #include "../helpers/unordered.hpp"
 
 #include "../helpers/equivalent.hpp"
+#include "../helpers/fancy_allocator.hpp"
 #include "../helpers/helpers.hpp"
 #include "../helpers/invariants.hpp"
 #include "../helpers/random_values.hpp"
@@ -119,8 +120,15 @@ namespace extract_tests {
   boost::unordered_node_set<test::object, test::hash, test::equal_to,
     test::allocator1<test::object> >* test_node_set;
 
+  boost::unordered_node_map<test::object, test::object, test::hash,
+    test::equal_to, fancy_allocator<test::object> >* test_fancy_node_map;
+
+  boost::unordered_node_set<test::object, test::hash, test::equal_to,
+    fancy_allocator<test::object> >* test_fancy_node_set;
+
   UNORDERED_TEST(extract_tests1,
-    ((test_node_map)(test_node_set))((default_generator)(generate_collisions)))
+    ((test_node_map)(test_node_set)(test_fancy_node_map)(test_fancy_node_set))
+    ((default_generator)(generate_collisions)))
 #else
   boost::unordered_set<test::object, test::hash, test::equal_to,
     test::allocator1<test::object> >* test_set;
@@ -131,9 +139,20 @@ namespace extract_tests {
   boost::unordered_multimap<test::object, test::object, test::hash,
     test::equal_to, test::allocator2<test::object> >* test_multimap;
 
+  boost::unordered_set<test::object, test::hash, test::equal_to,
+    fancy_allocator<test::object> >* test_fancy_set;
+  boost::unordered_multiset<test::object, test::hash, test::equal_to,
+    test::allocator2<test::object> >* test_fancy_multiset;
+  boost::unordered_map<test::object, test::object, test::hash, test::equal_to,
+    fancy_allocator<test::object> >* test_fancy_map;
+  boost::unordered_multimap<test::object, test::object, test::hash,
+    test::equal_to, test::allocator2<test::object> >* test_fancy_multimap;
+
   UNORDERED_TEST(
-    extract_tests1, ((test_set)(test_multiset)(test_map)(test_multimap))(
-                      (default_generator)(generate_collisions)))
+    extract_tests1, 
+    ((test_set)(test_multiset)(test_map)(test_multimap)
+     (test_fancy_set)(test_fancy_multiset)(test_fancy_map)(test_fancy_multimap))
+    ((default_generator)(generate_collisions)))
 #endif
 } // namespace extract_tests
 
