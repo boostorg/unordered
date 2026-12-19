@@ -60,6 +60,8 @@ jobs:
           - { compiler: gcc-12,    cxxstd: '11,14,17,20', os: 'ubuntu-22.04', install: 'g++-12' }
           - { compiler: gcc-13,    cxxstd: '11,14,17,20', os: 'ubuntu-24.04', install: 'g++-13' }
           - { compiler: gcc-14,    cxxstd: '11,14,17,20', os: 'ubuntu-24.04', install: 'g++-14' }
+          - { compiler: gcc-15,    cxxstd: '11,14,17', os: 'ubuntu-26.04' }
+          - { compiler: gcc-15,    cxxstd: '20,23,2c', os: 'ubuntu-26.04' }
           - { compiler: gcc-16,    cxxstd: '11,14,17', container: 'ubuntu:26.04', os: 'ubuntu-latest', install: 'g++-16-multilib' }
           - { compiler: gcc-16,    cxxstd: '20,23,2c', container: 'ubuntu:26.04', os: 'ubuntu-latest', install: 'g++-16-multilib' }
 
@@ -107,6 +109,10 @@ jobs:
           - { compiler: 'clang-19', cxxstd: '17,20,2b',    os: 'ubuntu-24.04', stdlib: libc++, install: 'clang-19 libc++-19-dev libc++abi-19-dev' }
           - { compiler: 'clang-20', cxxstd: '11,14,17',    os: 'ubuntu-24.04', stdlib: libc++, install: 'clang-20 libc++-20-dev libc++abi-20-dev' }
           - { compiler: 'clang-20', cxxstd: '20,23,2c',    os: 'ubuntu-24.04', stdlib: libc++, install: 'clang-20 libc++-20-dev libc++abi-20-dev' }
+          - { compiler: 'clang-21', cxxstd: '11,14,17',    os: 'ubuntu-26.04', stdlib: libc++, install: 'clang-21 libc++-21-dev libc++abi-21-dev' }
+          - { compiler: 'clang-21', cxxstd: '20,23,2c',    os: 'ubuntu-26.04', stdlib: libc++, install: 'clang-21 libc++-21-dev libc++abi-21-dev' }
+          - { compiler: 'clang-22', cxxstd: '11,14,17',    os: 'ubuntu-26.04', stdlib: libc++, install: 'clang-22 libc++-22-dev libc++abi-22-dev' }
+          - { compiler: 'clang-22', cxxstd: '20,23,2c',    os: 'ubuntu-26.04', stdlib: libc++, install: 'clang-22 libc++-22-dev libc++abi-22-dev' }
 
           # not using libc++ because of https://github.com/llvm/llvm-project/issues/52771
           - { name: "clang-18 w/ sanitizers (11,14)", sanitize: yes,
@@ -126,7 +132,6 @@ jobs:
           - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-latest', sanitize: yes, ccache: no, ccache_key: "san1" }
           - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-latest', thread-sanitize: yes, targets: 'libs/unordered/test//cfoa_tests', ccache: no, ccache_key: "tsan" }
 
-          - { compiler: clang, cxxstd: '11,14,17,20,2b', os: 'macos-14' }
           - { compiler: clang, cxxstd: '11,14,17,20,23,2c', os: 'macos-15' }
           - { compiler: clang, cxxstd: '11,14,17,20,23,2c', os: 'macos-26' }
 
@@ -155,13 +160,13 @@ jobs:
             fi
             git config --global pack.threads 0
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           # For coverage builds fetch the whole history, else only 1 commit using a 'fake ternary'
           fetch-depth: ${{ matrix.coverage && '0' || '1' }}
 
       - name: Cache ccache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         if: env.B2_USE_CCACHE
         with:
           path: ~/.ccache
@@ -169,7 +174,7 @@ jobs:
           restore-keys: ${{matrix.os}}-${{matrix.container}}-${{matrix.compiler}}-${{matrix.ccache_key}}-
 
       - name: Fetch Boost.CI
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: boostorg/boost-ci
           ref: master
@@ -280,26 +285,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { toolset: msvc-14.0, cxxstd: '14,latest',       addrmd: '32,64', os: 'windows-2019', variant: 'debug,release' }
-          - { toolset: msvc-14.2, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2019', variant: 'debug,release' }
-          - { toolset: msvc-14.2, cxxstd: '20,latest',       addrmd: '32,64', os: 'windows-2019', variant: 'debug,release' }
           - { toolset: msvc-14.3, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
           - { toolset: msvc-14.3, cxxstd: '14',              addrmd: '64',    os: 'windows-2022', variant: 'debug', defines: '_ALLOW_RTCc_IN_STL', cxxflags: '/RTCc'              }
           - { toolset: msvc-14.3, cxxstd: '14',              addrmd: '32',    os: 'windows-2022', variant: 'debug', defines: '_ALLOW_RTCc_IN_STL', cxxflags: '"/RTCc /arch:IA32"' }
           - { toolset: msvc-14.3, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2022', variant: 'debug,release', cxxflags: '/permissive-' }
-          - { toolset: clang-win, cxxstd: '14,17,latest',    addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
-          - { toolset: clang-win, cxxstd: '14,17,latest',    addrmd: '32,64', os: 'windows-2025', variant: 'debug,release' } 
-          - { toolset: msvc-14.3, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2025', variant: 'debug,release' }
-          - { toolset: gcc,       cxxstd: '11,14,17,2a',     addrmd: '64',    os: 'windows-2019', variant: 'debug,release' }
+          - { toolset: clang-win, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+          # - { toolset: msvc-14.5, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2025-vs2026', variant: 'debug,release' }
+          - { toolset: gcc,       cxxstd: '11,14,17,2a',     addrmd: '64',    os: 'windows-2025', variant: 'debug,release' }
 
     needs: [runner-selection]
     runs-on: ${{ fromJSON(needs.runner-selection.outputs.labelmatrix)[matrix.os] }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Fetch Boost.CI
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: boostorg/boost-ci
           ref: master
@@ -347,14 +348,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sys: MINGW32, compiler: gcc, cxxstd: '11,17,20', variant: 'release', cxxflags: '--param ggc-min-expand=10 --param ggc-min-heapsize=16384' }
           - { sys: MINGW64, compiler: gcc, cxxstd: '11,17,20', variant: 'debug,release' }
 
     needs: [runner-selection]
     runs-on: ${{ fromJSON(needs.runner-selection.outputs.labelmatrix)['windows-latest'] }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Setup MSYS2 environment
         uses: msys2/setup-msys2@v2
@@ -365,7 +365,7 @@ jobs:
           pacboy: gcc:p cmake:p ninja:p
 
       - name: Fetch Boost.CI
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: boostorg/boost-ci
           ref: master
@@ -409,17 +409,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: 'ubuntu-20.04', build_shared: ON,  build_type: Debug, generator: 'Unix Makefiles' }
-          - { os: 'windows-2019', build_shared: ON,  build_type: Debug, generator: 'Visual Studio 16 2019' }
+          - { os: 'ubuntu-22.04', build_shared: ON,  build_type: Debug, generator: 'Unix Makefiles' }
+          - { os: 'ubuntu-24.04', build_shared: ON,  build_type: Debug, generator: 'Unix Makefiles' }
+          - { os: 'ubuntu-26.04', build_shared: ON,  build_type: Debug, generator: 'Unix Makefiles' }
+          - { os: 'windows-2022', build_shared: ON,  build_type: Debug, generator: 'Visual Studio 17 2022' }
+          # - { os: 'windows-2025-vs2026', build_shared: ON,  build_type: Debug, generator: 'Visual Studio 18 2026' }
 
     timeout-minutes: 120
     needs: [runner-selection]
     runs-on: ${{ fromJSON(needs.runner-selection.outputs.labelmatrix)[matrix.os] }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Fetch Boost.CI
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: boostorg/boost-ci
           ref: master
