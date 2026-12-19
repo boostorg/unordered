@@ -201,8 +201,10 @@ public:
 
   size_type max_size() const { return 1000; }
 
-public:
   fancy_allocator& operator=(fancy_allocator const&) { return *this; }
+
+  bool operator==(fancy_allocator const&) const { return true; }
+  bool operator!=(fancy_allocator const&) const { return false; }
 };
 
 namespace boost {
