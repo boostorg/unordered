@@ -111,7 +111,7 @@ protected:
     void emplace(element_type&& x,Allocator a)
     {
       BOOST_ASSERT(empty());
-      auto* p=x.p;
+      auto p=x.p;
       p_.p=p;
       new(&a_.t_)Allocator(a);
       x.p=nullptr;
