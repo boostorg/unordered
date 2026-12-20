@@ -142,7 +142,7 @@ for local test in $(FCA_TESTS)
 run unordered/link_test_1.cpp unordered/link_test_2.cpp : : : : link_test ;
 
 run unordered/serialization_tests.cpp
-    : $(BOOST_UNORDERED_TEST_DIR)
+    : \"$(BOOST_UNORDERED_TEST_DIR)\"
     :
     : <define>BOOST_UNORDERED_ENABLE_SERIALIZATION_COMPATIBILITY_V0
       <warnings>off # Boost.Serialization headers are not warning-free

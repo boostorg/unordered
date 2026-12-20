@@ -285,12 +285,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { toolset: msvc-14.3, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+          - { toolset: msvc-14.3, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+          - { toolset: msvc-14.3, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2022', variant: 'debug,release', cxxflags: '/permissive-' }
+          - { toolset: msvc-14.3, cxxstd: '20,latest',       addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+
           - { toolset: msvc-14.3, cxxstd: '14',              addrmd: '64',    os: 'windows-2022', variant: 'debug', defines: '_ALLOW_RTCc_IN_STL', cxxflags: '/RTCc'              }
           - { toolset: msvc-14.3, cxxstd: '14',              addrmd: '32',    os: 'windows-2022', variant: 'debug', defines: '_ALLOW_RTCc_IN_STL', cxxflags: '"/RTCc /arch:IA32"' }
-          - { toolset: msvc-14.3, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2022', variant: 'debug,release', cxxflags: '/permissive-' }
-          - { toolset: clang-win, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+
           # - { toolset: msvc-14.5, cxxstd: '14,17,20,latest', addrmd: '32,64', os: 'windows-2025-vs2026', variant: 'debug,release' }
+
+          - { toolset: clang-win, cxxstd: '14,17',           addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
+          - { toolset: clang-win, cxxstd: '20,latest',       addrmd: '32,64', os: 'windows-2022', variant: 'debug,release' }
           - { toolset: gcc,       cxxstd: '11,14,17,2a',     addrmd: '64',    os: 'windows-2025', variant: 'debug,release' }
 
     needs: [runner-selection]
@@ -348,7 +353,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { sys: MINGW64, compiler: gcc, cxxstd: '11,17,20', variant: 'debug,release' }
+          - { sys: UCRT64, compiler: gcc, cxxstd: '11,17,20', variant: 'debug,release' }
+          - { sys: CLANG64, compiler: clang, cxxstd: '11,17,20', variant: 'debug,release' }
 
     needs: [runner-selection]
     runs-on: ${{ fromJSON(needs.runner-selection.outputs.labelmatrix)['windows-latest'] }}
