@@ -1340,11 +1340,33 @@ private:
     return 0;
   }
 
- template<typename GroupAccessMode,typename FwdIterator,typename F>
+  template<typename T>
+  static T& bulk_visit_deref(T& x,std::false_type){return x;}
+
+  template<typename Iterator>
+  static auto bulk_visit_deref(Iterator& it,std::true_type)->decltype(*it)
+  {
+    return *it;
+  }
+
+  template<typename GroupAccessMode,typename FwdIterator,typename F>
   BOOST_FORCEINLINE std::size_t unprotected_bulk_visit(
     GroupAccessMode access_mode,FwdIterator first,std::size_t m,F&& f)const
   {
     BOOST_ASSERT(m<2*bulk_visit_size);
+
+    /* For non-transparent lookup, convert compatible foreign keys to key_type
+     * once per pass. Otherwise keep the iterator itself and dereference it for
+     * each hash or comparison, including when it yields prvalues.
+     */
+    using iterator_key=typename std::iterator_traits<FwdIterator>::value_type;
+    using convert_key=std::integral_constant<bool,
+      !std::is_same<iterator_key,key_type>::value&&
+      !are_transparent<iterator_key,Hash,Pred>::value>;
+    using use_iterator=std::integral_constant<bool,!convert_key::value>;
+    using lookup_reference=typename std::conditional<
+      convert_key::value,const key_type&,FwdIterator&
+    >::type;
 
     std::size_t res=0,
                 hashes[2*bulk_visit_size-1],
@@ -1353,7 +1375,8 @@ private:
     auto        it=first;
 
     for(auto i=m;i--;++it){
-      auto hash=hashes[i]=this->hash_for(*it);
+      lookup_reference key=bulk_visit_deref(it,convert_key{});
+      auto hash=hashes[i]=this->hash_for(bulk_visit_deref(key,use_iterator{}));
       auto pos=positions[i]=this->position_for(hash);
       BOOST_UNORDERED_PREFETCH(this->arrays.groups()+pos);
     }
@@ -1371,6 +1394,7 @@ private:
 
     it=first;
     for(auto i=m;i--;++it){
+      lookup_reference key=bulk_visit_deref(it,convert_key{});
       BOOST_UNORDERED_STATS_COUNTER(num_cmps);
       auto          pos=positions[i];
       prober        pb(pos);
@@ -1386,7 +1410,8 @@ private:
             auto n=unchecked_countr_zero(mask);
             if(BOOST_LIKELY(pg->is_occupied(n))){
               BOOST_UNORDERED_INCREMENT_STATS_COUNTER(num_cmps);
-              if(bool(this->pred()(*it,this->key_from(p[n])))){
+              if(bool(this->pred()(
+                bulk_visit_deref(key,use_iterator{}),this->key_from(p[n])))){
                 f(cast_for(access_mode,type_policy::value_from(p[n])));
                 ++res;
                 BOOST_UNORDERED_ADD_STATS(
