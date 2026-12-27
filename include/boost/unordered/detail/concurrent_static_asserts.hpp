@@ -115,6 +115,9 @@ namespace boost {
     std::is_same<                                                              \
       typename std::iterator_traits<Iterator>::value_type,                     \
       key_type>::value ||                                                      \
+    std::is_convertible<                                                       \
+      typename std::iterator_traits<Iterator>::value_type,                     \
+      key_type>::value ||                                                      \
     detail::are_transparent<                                                   \
       typename std::iterator_traits<Iterator>::value_type,                     \
       hasher, key_equal>::value,                                               \

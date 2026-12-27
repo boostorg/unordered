@@ -952,10 +952,12 @@ to increase further.
 Requires:;; `FwdIterator` is a https://en.cppreference.com/w/cpp/named_req/ForwardIterator[LegacyForwardIterator^]
 ({cpp}11 to {cpp}17),
 or satisfies https://en.cppreference.com/w/cpp/iterator/forward_iterator[std::forward_iterator^] ({cpp}20 and later).
-For `K` = `std::iterator_traits<FwdIterator>::value_type`, either `K` is `key_type` or
-else `Hash::is_transparent` and `Pred::is_transparent` are valid member typedefs.
-In the latter case, the library assumes that `Hash` is callable with both `K` and `Key` and that `Pred` is transparent.
+For `K` = `std::iterator_traits<FwdIterator>::value_type`, either `K` is `key_type`,
+`K` is implicitly convertible to `key_type`, or `Hash::is_transparent` and
+`Pred::is_transparent` are valid member typedefs.
+If both member typedefs are present, the library assumes that `Hash` is callable with both `K` and `Key` and that `Pred` is transparent.
 This enables heterogeneous lookup which avoids the cost of instantiating an instance of the `Key` type.
+Otherwise, if `K` differs from `key_type`, each input element is implicitly converted to `key_type` twice.
 Returns:;; The number of elements visited.
 
 ---
